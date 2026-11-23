@@ -1,0 +1,254 @@
+# Backend Roadmap
+
+> Living document. Topics, order and scope will change as I learn and build.
+
+## Objective
+
+Learn backend development with **Kotlin + Spring Boot** by building one or more portfolio applications, published on GitHub and listed on my CV.
+
+AI writes the boilerplate. My job is to understand the tools, frameworks and architecture behind it — well enough to make the decisions myself and defend them in an interview.
+
+Ground rules:
+
+- Every milestone ends with something running and pushed, not just read.
+- For each topic: know **why** it exists, its **trade-offs**, and its **common failure modes** — not just which annotation to add.
+- Every milestone has a knowledge check (see [Knowledge checks](#knowledge-checks)).
+
+Starting point: Kotlin and the client side of HTTP are known (Android). The server side of everything is new.
+
+## Legend
+
+- `[ ]` not started · `[x]` done
+- **(+)** = suggested addition, not in my original topic list
+
+## Overview
+
+| Phase | Topic | Milestone | Status |
+|---|---|---|---|
+| 0 | Foundations & tooling | M0 | In progress |
+| 1 | Spring Boot with Kotlin | M1 | Not started |
+| 2 | Databases, SQL & Postgres | M2 | Not started |
+| 3 | Data access: JPA & DB frameworks | M3 | Not started |
+| 4 | Pagination, filtering, search | M4 | Not started |
+| 5 | Authentication & authorization | M5 | Not started |
+| 6 | Security hardening | M6 | Not started |
+| 7 | Caching & Redis | M7 | Not started |
+| 8 | Files & images | M8 | Not started |
+| 9 | Docker deep dive & deployment | M9 | Not started |
+| 10 | Observability (+) | M10 | Not started |
+| 11 | Async, messaging, background jobs (+) | M11 | Not started |
+| 12 | Architecture & system design (+) | M12 | Not started |
+
+**Why this order:** each phase needs the previous one — an API before you protect it, a database before you page through or cache it, a working app before you containerize, deploy and observe it. Docker is split: just enough early to run Postgres, the deep dive once there is a full stack to ship.
+
+**Cross-cutting (every phase):** testing, Git/GitHub hygiene (README, small PRs, CI green), API documentation, security mindset.
+
+## Portfolio project — Shared household wallet (working name)
+
+**One main app that grows milestone by milestone**, so every topic lands in real code instead of throwaway demos.
+
+**Idea:** the backend of a shared household wallet. A household has members (owner, adult, child with limits). Each member uses several devices, and all of them can move money out of the same accounts at the same time. Money is simulated: no real payment providers or cards.
+
+**Why money:** it is the domain where concurrency and security mistakes are most visible. A lost update is a wrong balance, a replayed request is a double payment, and a missing ownership check exposes someone else's money.
+
+| Feature | Forces me to learn | Phase |
+|---|---|---|
+| Households, members, roles, accounts | relational modelling, migrations | 2, 3 |
+| Double-entry ledger, balance derived from entries | transactions, constraints, SQL | 2, 3 |
+| Two devices paying from the same account at once | isolation levels, optimistic / pessimistic locking | 2, 3 |
+| Idempotency keys on payments (retries, double taps) | idempotent APIs, unique constraints | 3 |
+| Transaction history / statements | keyset pagination, indexing, filters | 4 |
+| Login, device sessions, revoking a lost device | sessions vs JWT, refresh-token rotation | 5 |
+| Identity as its own service, trusted by the wallet | authorization server vs resource server, token validation | 5 |
+| Child spending limits, step-up auth for large transfers | authorization, method security, 2FA | 5, 6 |
+| Audit log of every money movement | append-only data, security | 6 |
+| Exchange-rate feed ingested on a schedule | scheduled jobs, caching in Redis | 7, 11 |
+| Receipt photos attached to transactions | uploads, object storage, thumbnails | 8 |
+| Scheduled / recurring payments | background jobs, locking across instances | 11 |
+| Spend notifications | messaging, transactional outbox | 11 |
+
+**Services:** two from Phase 5 on, each with its own database ([ADR 0001](household-wallet/docs/adr/0001-identity-and-wallet-as-separate-services.md)).
+
+| Service | Owns |
+|---|---|
+| `identity-service` | Users, Devices, sign-in, tokens |
+| `wallet-service` | Households, Accounts, Money movements, exchange rates |
+
+Until Phase 5 the wallet runs alone with a fixed test caller. Phase 12 splits out more (exchange rates, notifications).
+
+---
+
+## Phase 0 — Foundations & tooling
+
+- [ ] HTTP from the server side: methods, status codes, headers, idempotency (+)
+- [ ] REST API design: resources, naming, versioning, error format (RFC 9457 Problem Details) (+)
+- [ ] Gradle with Kotlin DSL for a JVM server project (+)
+- [ ] Docker basics: images vs containers, ports, volumes
+- [ ] Docker Compose basics: a `compose.yaml` running Postgres
+
+**M0:** repo on GitHub with README; `docker compose up` starts Postgres; can connect to it from a DB client.
+
+## Phase 1 — Spring Boot with Kotlin
+
+- [ ] How Spring works: IoC container, dependency injection, beans, scopes, auto-configuration, starters
+- [ ] Kotlin + Spring specifics: `kotlin-spring` / all-open plugin, null-safety with Jackson, data classes as DTOs
+- [ ] Web layer: `@RestController`, request mapping, DTOs vs entities, JSON serialization
+- [ ] Validation (Jakarta Bean Validation) and global error handling (`@RestControllerAdvice`, `ProblemDetail`) (+)
+- [ ] Configuration: `application.yml`, profiles, `@ConfigurationProperties`, env variables (+)
+- [ ] Spring MVC vs WebFlux vs coroutines vs virtual threads — know the options, pick one (+)
+- [ ] OpenAPI / Swagger UI (springdoc) (+)
+- [ ] Testing: JUnit 5, MockK, `@WebMvcTest`, `@SpringBootTest` (+)
+- [ ] CI: GitHub Actions running build + tests on every push (+)
+
+**M1:** CRUD API with in-memory storage, validation, consistent error responses, Swagger UI, tests green in CI.
+
+## Phase 2 — Databases, SQL & Postgres
+
+- [ ] Relational modelling: keys, 1:1 / 1:N / N:M, normalization (and when to denormalize)
+- [ ] SQL: joins, grouping, aggregates, subqueries, CTEs, window functions
+- [ ] Postgres specifics: UUID, `timestamptz`, JSONB, enums, constraints
+- [ ] Indexing: B-tree, composite, partial, covering; reading `EXPLAIN ANALYZE`; when indexes hurt
+- [ ] Transactions: ACID, isolation levels, locks, deadlocks
+- [ ] Schema migrations with Flyway (or Liquibase) (+)
+- [ ] Connection pooling (HikariCP) (+)
+
+**M2:** schema designed and versioned with Flyway, seeded with test data; query plans of the main queries explained.
+
+## Phase 3 — Data access: JPA & DB frameworks
+
+- [ ] Plain JDBC / `JdbcClient` — what everything else is built on
+- [ ] JPA / Hibernate: entities, relationships, lazy vs eager, persistence context, dirty checking
+- [ ] Spring Data JPA: repositories, derived queries, `@Query`, projections
+- [ ] Classic pitfalls: N+1 queries, `LazyInitializationException`, open-session-in-view, Kotlin data classes as entities
+- [ ] `@Transactional`: propagation, rollback rules, proxy gotchas
+- [ ] Optimistic (`@Version`) vs pessimistic locking (+)
+- [ ] Idempotency keys: safe retries of unsafe requests (+)
+- [ ] Concurrency tests: N parallel payments on one account, balance invariant holds (+)
+- [ ] Alternatives to compare: jOOQ, Exposed (Kotlin-native) (+)
+- [ ] Testcontainers: integration tests against a real Postgres (+)
+
+**M3:** in-memory storage replaced by Postgres; integration tests via Testcontainers; no N+1 on list endpoints (verified in SQL logs).
+
+## Phase 4 — Pagination, filtering, search
+
+- [ ] Offset/limit pagination (`Pageable`) and why it gets slow at depth
+- [ ] Keyset / cursor pagination — why feeds use it
+- [ ] Dynamic filtering and sorting without SQL injection
+- [ ] Response shape: page metadata, next cursor, total counts (and when not to count)
+- [ ] Full-text search in Postgres (`tsvector`) (+)
+
+**M4:** list endpoints support offset and cursor pagination with filters and sorting; backed by indexes, measured.
+
+## Phase 5 — Authentication & authorization
+
+- [ ] Spring Security architecture: filter chain, `SecurityFilterChain`, `AuthenticationManager`, `SecurityContext`
+- [ ] Password storage: hashing (bcrypt / argon2), never encryption
+- [ ] Session-based auth: server sessions, cookies (`HttpOnly`, `Secure`, `SameSite`), CSRF
+- [ ] Token-based auth: JWT structure, signing (HS256 vs RS256), access + refresh tokens, rotation, the revocation problem
+- [ ] Sessions vs JWT — when to use which
+- [ ] OAuth 2.0 & OpenID Connect: Authorization Code + PKCE, "Login with Google/GitHub", resource server
+- [ ] Device sessions: list and revoke a user's devices (+)
+- [ ] 2FA (TOTP) and step-up auth for sensitive actions (+)
+- [ ] Authorization: roles vs permissions, `@PreAuthorize`, ownership checks
+- [ ] Managed / self-hosted identity providers: Keycloak, Auth0 (+)
+- [ ] Identity as a separate service: authorization server (Spring Authorization Server) vs resource server (+)
+- [ ] Revocation across services: short-lived tokens, introspection, revocation events (+)
+
+**M5:** `identity-service` handles register, login and social login and issues tokens; `wallet-service` accepts only its tokens; revoking a Device blocks it in the wallet immediately; auth flows covered by tests.
+
+## Phase 6 — Security hardening
+
+- [ ] OWASP API Security Top 10 — map each item to the app (+)
+- [ ] Broken object-level authorization (IDOR), mass assignment, injection
+- [ ] CORS, CSRF, security headers
+- [ ] Rate limiting and brute-force protection (+)
+- [ ] Secrets management: env vars, nothing in Git, GitHub secrets
+- [ ] Dependency scanning (Dependabot / OWASP dependency-check), HTTPS/TLS basics (+)
+
+**M6:** security checklist applied and documented; rate-limited auth endpoints; dependency scanning in CI.
+
+## Phase 7 — Caching & Redis
+
+- [ ] When to cache, and what not to cache
+- [ ] Patterns: cache-aside, read/write-through, write-behind; TTL, invalidation, cache stampede
+- [ ] Spring Cache abstraction: `@Cacheable`, `@CacheEvict`
+- [ ] Redis: data structures, expiry, eviction policies, persistence
+- [ ] Redis beyond caching: session store (Spring Session), rate limiting, distributed locks, pub/sub (+)
+- [ ] HTTP caching: `ETag`, `Cache-Control` (+)
+
+**M7:** hot read endpoints cached in Redis with before/after latency measured; sessions or rate limiting backed by Redis.
+
+## Phase 8 — Files & images
+
+- [ ] Multipart uploads, size limits, streaming large files
+- [ ] Where to store: DB blob vs filesystem vs object storage — trade-offs
+- [ ] Object storage: S3 API, MinIO locally in Docker
+- [ ] Presigned URLs for direct upload / download
+- [ ] Image processing: resizing, thumbnails, formats (WebP/AVIF), stripping EXIF
+- [ ] Upload safety: content-type sniffing, malicious files
+- [ ] Serving: CDN, cache headers
+
+**M8:** images uploaded → stored in MinIO → thumbnails generated → served via presigned URLs.
+
+## Phase 9 — Docker deep dive & deployment
+
+- [ ] Dockerfile for the app: multi-stage builds, Buildpacks (`bootBuildImage`), small images, non-root user
+- [ ] Compose for the full stack: both services + Postgres + Redis + MinIO, networks, volumes, healthchecks
+- [ ] Environment-specific config (dev / test / prod)
+- [ ] CI/CD: GitHub Actions builds and pushes the image (+)
+- [ ] Deploy publicly (Fly.io / Render / Railway / AWS) (+)
+- [ ] Kubernetes basics — optional (+)
+
+**M9:** `docker compose up` runs the whole stack; every push is built and tested; live URL in the README.
+
+## Phase 10 — Observability (+)
+
+- [ ] Structured logging, correlation IDs (MDC)
+- [ ] Spring Boot Actuator: health, readiness / liveness
+- [ ] Metrics: Micrometer → Prometheus → Grafana
+- [ ] Distributed tracing: OpenTelemetry
+
+**M10:** dashboard with request rate, latency, error rate, DB pool usage and cache hit ratio.
+
+## Phase 11 — Async, messaging, background jobs (+)
+
+- [ ] `@Scheduled`, `@Async`, coroutines on the server
+- [ ] Message brokers: RabbitMQ vs Kafka — queues, topics, partitions, consumer groups, delivery guarantees
+- [ ] Transactional outbox, idempotent consumers
+- [ ] Emails / notifications as async jobs
+
+**M11:** image processing and notifications moved to async workers via a broker.
+
+## Phase 12 — Architecture & system design (+)
+
+- [ ] Layered vs hexagonal / clean architecture; modular monolith (Spring Modulith)
+- [ ] Monolith vs microservices — when splitting is worth it
+- [ ] Splitting a service out: boundaries, a database per service, sync (HTTP) vs async (events) calls, API gateway (+)
+- [ ] Consistency across services: why distributed transactions are hard, the saga pattern (+)
+- [ ] Resilience: timeouts, retries, circuit breakers (Resilience4j)
+- [ ] Scaling: stateless services, horizontal scaling, load balancing, read replicas, CAP basics
+- [ ] API styles: REST vs GraphQL vs gRPC; WebSockets / SSE for real-time
+
+**M12:** the exchange-rate feed (called over HTTP) and notifications (fed by events) run as separate services with their own databases; ADRs record why they were split.
+
+## Backlog / maybe later
+
+Ktor (as a comparison to Spring), WebFlux in depth, GraphQL, gRPC, Elasticsearch / OpenSearch, Kubernetes in depth, AWS specifics, multi-tenancy, feature flags.
+
+---
+
+## Knowledge checks
+
+One file per milestone in [quizzes/](quizzes), e.g. `quizzes/M3-jpa.md`, each mixing:
+
+- concept questions — "why does X exist?"
+- trade-off questions — "when would you pick Y over Z?"
+- spot-the-bug code snippets
+- one interview-style open question
+
+I write my answers under each question, then Claude grades them. There is no answer key to peek at. A milestone is done when the app part is shipped **and** its quiz is passed.
+
+## Progress log
+
+| Date | Milestone | Notes |
+|---|---|---|

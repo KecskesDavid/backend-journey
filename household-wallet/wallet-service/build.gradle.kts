@@ -1,0 +1,29 @@
+plugins {
+    kotlin("jvm")
+    // Kotlin classes are final by default; Spring must subclass @Component/@Configuration classes to proxy them.
+    kotlin("plugin.spring")
+    id("org.springframework.boot")
+    // Imports Spring Boot's BOM, so the dependencies below need no version numbers.
+    id("io.spring.dependency-management")
+}
+
+group = "com.householdwallet"
+version = "0.0.1-SNAPSHOT"
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.jetbrains.kotlin:kotlin-reflect")
+    implementation("tools.jackson.module:jackson-module-kotlin")
+
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
+}

@@ -1,0 +1,18 @@
+# Gradle / Kotlin
+.gradle/
+build/
+.kotlin/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+out/
+
+# Local secrets and OS files
+.env
+local.properties
+.DS_Store
+
+# Claude Code personal overrides
+.claude/settings.local.json
