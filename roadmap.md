@@ -25,8 +25,8 @@ Starting point: Kotlin and the client side of HTTP are known (Android). The serv
 
 | Phase | Topic | Milestone | Status |
 |---|---|---|---|
-| 0 | Foundations & tooling | M0 | In progress |
-| 1 | Spring Boot with Kotlin | M1 | Not started |
+| 0 | Foundations & tooling | M0 | Done |
+| 1 | Spring Boot with Kotlin | M1 | In progress |
 | 2 | Databases, SQL & Postgres | M2 | Not started |
 | 3 | Data access: JPA & DB frameworks | M3 | Not started |
 | 4 | Pagination, filtering, search | M4 | Not started |
@@ -53,17 +53,18 @@ Starting point: Kotlin and the client side of HTTP are known (Android). The serv
 
 | Feature | Forces me to learn | Phase |
 |---|---|---|
+| Households and Accounts API, kept in memory | controllers, DTOs, validation, Problem Details, OpenAPI, tests, CI | 1 |
 | Households, members, roles, accounts | relational modelling, migrations | 2, 3 |
 | Double-entry ledger, balance derived from entries | transactions, constraints, SQL | 2, 3 |
 | Two devices paying from the same account at once | isolation levels, optimistic / pessimistic locking | 2, 3 |
 | Idempotency keys on payments (retries, double taps) | idempotent APIs, unique constraints | 3 |
-| Transaction history / statements | keyset pagination, indexing, filters | 4 |
+| Money movement history / statements | keyset pagination, indexing, filters | 4 |
 | Login, device sessions, revoking a lost device | sessions vs JWT, refresh-token rotation | 5 |
 | Identity as its own service, trusted by the wallet | authorization server vs resource server, token validation | 5 |
 | Child spending limits, step-up auth for large transfers | authorization, method security, 2FA | 5, 6 |
 | Audit log of every money movement | append-only data, security | 6 |
 | Exchange-rate feed ingested on a schedule | scheduled jobs, caching in Redis | 7, 11 |
-| Receipt photos attached to transactions | uploads, object storage, thumbnails | 8 |
+| Receipt photos attached to Payments | uploads, object storage, thumbnails | 8 |
 | Scheduled / recurring payments | background jobs, locking across instances | 11 |
 | Spend notifications | messaging, transactional outbox | 11 |
 
@@ -80,27 +81,27 @@ Until Phase 5 the wallet runs alone with a fixed test caller. Phase 12 splits ou
 
 ## Phase 0 — Foundations & tooling
 
-- [ ] HTTP from the server side: methods, status codes, headers, idempotency (+)
-- [ ] REST API design: resources, naming, versioning, error format (RFC 9457 Problem Details) (+)
-- [ ] Gradle with Kotlin DSL for a JVM server project (+)
-- [ ] Docker basics: images vs containers, ports, volumes
-- [ ] Docker Compose basics: a `compose.yaml` running Postgres
+- [x] HTTP from the server side: methods, status codes, headers, idempotency (+)
+- [x] REST API design: resources, naming, versioning, error format (RFC 9457 Problem Details) (+)
+- [x] Gradle with Kotlin DSL for a JVM server project (+)
+- [x] Docker basics: images vs containers, ports, volumes
+- [x] Docker Compose basics: a `compose.yaml` running Postgres
 
 **M0:** repo on GitHub with README; `docker compose up` starts Postgres; can connect to it from a DB client.
 
 ## Phase 1 — Spring Boot with Kotlin
 
-- [ ] How Spring works: IoC container, dependency injection, beans, scopes, auto-configuration, starters
-- [ ] Kotlin + Spring specifics: `kotlin-spring` / all-open plugin, null-safety with Jackson, data classes as DTOs
-- [ ] Web layer: `@RestController`, request mapping, DTOs vs entities, JSON serialization
-- [ ] Validation (Jakarta Bean Validation) and global error handling (`@RestControllerAdvice`, `ProblemDetail`) (+)
-- [ ] Configuration: `application.yml`, profiles, `@ConfigurationProperties`, env variables (+)
+- [x] How Spring works: IoC container, dependency injection, beans, scopes, auto-configuration, starters
+- [x] Kotlin + Spring specifics: `kotlin-spring` / all-open plugin, null-safety with Jackson, data classes as DTOs
+- [x] Web layer: `@RestController`, request mapping, DTOs vs entities, JSON serialization
+- [x] Validation (Jakarta Bean Validation) and global error handling (`@RestControllerAdvice`, `ProblemDetail`) (+)
+- [x] Configuration: `application.yml`, profiles, `@ConfigurationProperties`, env variables (+)
 - [ ] Spring MVC vs WebFlux vs coroutines vs virtual threads — know the options, pick one (+)
 - [ ] OpenAPI / Swagger UI (springdoc) (+)
 - [ ] Testing: JUnit 5, MockK, `@WebMvcTest`, `@SpringBootTest` (+)
 - [ ] CI: GitHub Actions running build + tests on every push (+)
 
-**M1:** CRUD API with in-memory storage, validation, consistent error responses, Swagger UI, tests green in CI.
+**M1:** Households and Accounts API with in-memory storage, validation, consistent error responses, Swagger UI, tests green in CI.
 
 ## Phase 2 — Databases, SQL & Postgres
 
@@ -252,3 +253,5 @@ I write my answers under each question, then Claude grades them. There is no ans
 
 | Date | Milestone | Notes |
 |---|---|---|
+| 2026-11-24 | M0 | App part shipped (repo on GitHub, Postgres in Compose). Quiz graded (2 correct, 9 partial, 3 wrong); gaps in Gradle and Docker networking reviewed in chat. Phase 0 closed. |
+| 2026-11-27 | M1 | Five Phase 1 topics done: Household API in memory (Controller → Service → Repository, DTOs, mapper, validation, Problem Details), dev/prod profiles. `identity-service` started early with in-memory User creation. Postman collections for both services. Chat quiz: 3 correct, 4 partial, 3 wrong (proxies and where 400 vs 422 come from). |

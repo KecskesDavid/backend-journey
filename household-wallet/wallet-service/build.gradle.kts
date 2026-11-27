@@ -16,6 +16,8 @@ kotlin {
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    // Jakarta Bean Validation (Hibernate Validator): @NotBlank, @Size... checked by @Valid on request bodies.
+    implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("tools.jackson.module:jackson-module-kotlin")
 

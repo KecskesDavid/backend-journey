@@ -1,3 +1,9 @@
+# Settings shared by every environment. A profile file (application-<profile>.yml) is loaded on top
+# and wins on any key both define.
 spring:
   application:
     name: wallet-service
+  profiles:
+    # Used when no profile is chosen, so a plain local run (IntelliJ, bootRun, tests) is "dev".
+    # A deployment picks another one with SPRING_PROFILES_ACTIVE=prod.
+    default: dev

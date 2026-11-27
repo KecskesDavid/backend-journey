@@ -1,0 +1,10 @@
+# Local development: values are written here directly, nothing secret.
+
+logging:
+  level:
+    # Logs each request: which controller method handled it and the status it returned.
+    org.springframework.web: debug
+
+wallet:
+  test-caller:
+    user-id: 00000000-0000-0000-0000-000000000001

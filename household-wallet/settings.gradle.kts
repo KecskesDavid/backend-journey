@@ -13,3 +13,4 @@ rootProject.name = "household-wallet"
 
 // One Gradle build, one subproject per service. Each service still builds and runs on its own.
 include("wallet-service")
+include("identity-service")

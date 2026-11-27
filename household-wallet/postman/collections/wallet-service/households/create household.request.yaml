@@ -1,0 +1,35 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/api/v1/households'
+order: 1000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Test home",
+      "members": [
+        { "userId": "00000000-0000-0000-0000-000000000002", "role": "ADULT" },
+        { "userId": "00000000-0000-0000-0000-000000000003", "role": "CHILD" }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+
+      pm.test('201 Created', () => pm.response.to.have.status(201));
+      pm.test('Location points to the new Household', () => {
+        pm.expect(pm.response.headers.get('Location')).to.match(new RegExp(`/api/v1/households/${body.id}$`));
+      });
+      pm.test('the caller becomes the Owner', () => {
+        pm.expect(body.members[0]).to.eql({ userId: '00000000-0000-0000-0000-000000000001', role: 'OWNER' });
+      });
+      pm.test('the other Members keep their Roles', () => {
+        pm.expect(body.members.slice(1).map(m => m.role)).to.eql(['ADULT', 'CHILD']);
+      });
+
+      pm.collectionVariables.set('householdId', body.id);

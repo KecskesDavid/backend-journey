@@ -1,0 +1,3 @@
+# Production: anything that differs per deployment is read from an environment variable,
+# set by the platform the app runs on (see docs/examples). Nothing differs yet for this service;
+# the database URL and credentials arrive here in Phase 2.

@@ -1,0 +1,33 @@
+$kind: http-request
+method: POST
+url: "{{baseUrl}}/api/v1/users"
+order: 1000
+headers:
+  Content-Type: application/json
+scripts:
+  # A fresh email each run, so the request can be sent again without hitting "email already used".
+  - type: beforeRequest
+    code: pm.collectionVariables.set('email', `Ann.${Date.now()}@Example.com`);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const body = pm.response.json();
+
+      pm.test('201 Created', () => pm.response.to.have.status(201));
+      pm.test('the server generated the id', () => pm.expect(body.id).to.match(/^[0-9a-f-]{36}$/));
+      pm.test('Location points to the new User', () => {
+        pm.expect(pm.response.headers.get('Location')).to.match(new RegExp(`/api/v1/users/${body.id}$`));
+      });
+      pm.test('the email is stored lowercased', () => {
+        pm.expect(body.email).to.eql(pm.collectionVariables.get('email').toLowerCase());
+      });
+
+      pm.collectionVariables.set('userId', body.id);
+    language: text/javascript
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{email}}",
+      "displayName": "kecskes"
+    }
