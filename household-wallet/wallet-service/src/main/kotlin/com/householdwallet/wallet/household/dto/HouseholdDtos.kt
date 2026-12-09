@@ -1,6 +1,7 @@
 package com.householdwallet.wallet.household.dto
 
 import com.householdwallet.wallet.household.entity.Role
+import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import java.time.Instant
@@ -16,7 +17,9 @@ data class CreateHouseholdRequestDto(
     @field:Size(max = 100)
     val name: String,
 
-    // Optional in the JSON: a missing `members` becomes an empty list.
+    // Optional in the JSON: a missing `members` becomes an empty list. springdoc would list it as required
+    // because it's non-null, so @Schema marks it optional in the API description.
+    @field:Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED)
     @field:Size(max = 20)
     val members: List<NewMemberRequestDto> = emptyList(),
 )

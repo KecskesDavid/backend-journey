@@ -45,6 +45,8 @@ docker compose ps                     # STATUS should become "healthy"
 ./gradlew :identity-service:bootRun   # start identity on http://localhost:8081 (another terminal)
 ```
 
+With a service running, Swagger UI lists its endpoints and lets you call them: [wallet](http://localhost:8080/swagger-ui.html), [identity](http://localhost:8081/swagger-ui.html). The OpenAPI description behind it is at `/v3/api-docs`. Both are switched off in the `prod` profile.
+
 Open a SQL shell inside the Postgres container:
 
 ```bash

@@ -96,8 +96,8 @@ Until Phase 5 the wallet runs alone with a fixed test caller. Phase 12 splits ou
 - [x] Web layer: `@RestController`, request mapping, DTOs vs entities, JSON serialization
 - [x] Validation (Jakarta Bean Validation) and global error handling (`@RestControllerAdvice`, `ProblemDetail`) (+)
 - [x] Configuration: `application.yml`, profiles, `@ConfigurationProperties`, env variables (+)
-- [ ] Spring MVC vs WebFlux vs coroutines vs virtual threads — know the options, pick one (+)
-- [ ] OpenAPI / Swagger UI (springdoc) (+)
+- [x] Spring MVC vs WebFlux vs coroutines vs virtual threads — know the options, pick one (+)
+- [x] OpenAPI / Swagger UI (springdoc) (+)
 - [ ] Testing: JUnit 5, MockK, `@WebMvcTest`, `@SpringBootTest` (+)
 - [ ] CI: GitHub Actions running build + tests on every push (+)
 
@@ -255,3 +255,4 @@ I write my answers under each question, then Claude grades them. There is no ans
 |---|---|---|
 | 2026-11-24 | M0 | App part shipped (repo on GitHub, Postgres in Compose). Quiz graded (2 correct, 9 partial, 3 wrong); gaps in Gradle and Docker networking reviewed in chat. Phase 0 closed. |
 | 2026-11-27 | M1 | Five Phase 1 topics done: Household API in memory (Controller → Service → Repository, DTOs, mapper, validation, Problem Details), dev/prod profiles. `identity-service` started early with in-memory User creation. Postman collections for both services. Chat quiz: 3 correct, 4 partial, 3 wrong (proxies and where 400 vs 422 come from). |
+| 2026-12-09 | M1 | Picked Spring MVC with virtual threads (blocking JDBC/JPA ahead, plain blocking code) and enabled them in both services. WebFlux + coroutines version of the Household API kept as `wallet-service-webflux` for comparison. Swagger UI (springdoc, code-first) on both services: error responses documented per endpoint as Problem Details, off in prod. |

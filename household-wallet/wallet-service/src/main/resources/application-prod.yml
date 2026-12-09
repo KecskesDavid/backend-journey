@@ -5,3 +5,10 @@
 wallet:
   test-caller:
     user-id: ${WALLET_TEST_CALLER_USER_ID}
+
+# The API description and Swagger UI are for development. In production they would hand anyone a map of the API.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

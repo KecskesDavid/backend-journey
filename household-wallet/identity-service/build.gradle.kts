@@ -19,6 +19,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("tools.jackson.module:jackson-module-kotlin")
+    // Generates the OpenAPI description from the controllers and DTOs, serves it at /v3/api-docs and Swagger UI
+    // at /swagger-ui.html. Not in Boot's BOM, so its version comes from gradle/libs.versions.toml.
+    implementation(libs.springdoc.webmvc.ui)
 
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
