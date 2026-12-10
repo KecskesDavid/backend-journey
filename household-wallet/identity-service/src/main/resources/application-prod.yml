@@ -1,0 +1,10 @@
+# Production: anything that differs per deployment is read from an environment variable,
+# set by the platform the app runs on (see docs/examples). Nothing differs yet for this service;
+# the database URL and credentials arrive here in Phase 2.
+
+# The API description and Swagger UI are for development. In production they would hand anyone a map of the API.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

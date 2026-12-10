@@ -1,0 +1,23 @@
+# Settings shared by every environment. A profile file (application-<profile>.yml) is loaded on top
+# and wins on any key both define.
+spring:
+  application:
+    name: identity-service
+  profiles:
+    # Used when no profile is chosen, so a plain local run (IntelliJ, bootRun, tests) is "dev".
+    # A deployment picks another one with SPRING_PROFILES_ACTIVE=prod.
+    default: dev
+  threads:
+    virtual:
+      # Each request runs on a virtual thread instead of one of Tomcat's 200 pooled OS threads. It gives its OS
+      # thread back while it blocks (database, HTTP calls), so waiting requests cost almost nothing and the code
+      # stays plain blocking Spring MVC. On Java 21, blocking inside `synchronized` still holds the OS thread.
+      enabled: true
+
+# wallet-service already uses 8080; each service needs its own port to run side by side.
+server:
+  port: 8081
+
+springdoc:
+  # Responses are always JSON; without this the description says they could be any type (*/*).
+  default-produces-media-type: application/json

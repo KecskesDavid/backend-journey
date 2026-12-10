@@ -1,0 +1,48 @@
+# Example only: how Kubernetes would run wallet-service in production and pass its configuration
+# as environment variables. Not applied anywhere: the image is built in Phase 9.
+
+# A ConfigMap holds plain, non-secret settings, kept apart from the Deployment so they can change
+# without editing it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wallet-service-config
+data:
+  WALLET_TEST_CALLER_USER_ID: "00000000-0000-0000-0000-000000000001"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wallet-service
+spec:
+  replicas: 2   # two copies of the app, each with its own ApplicationContext
+  selector:
+    matchLabels:
+      app: wallet-service
+  template:
+    metadata:
+      labels:
+        app: wallet-service
+    spec:
+      containers:
+        - name: wallet-service
+          image: household-wallet/wallet-service:0.0.1
+          ports:
+            - containerPort: 8080
+          env:
+            # A value written directly in the Deployment.
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+            # A value taken from the ConfigMap above.
+            - name: WALLET_TEST_CALLER_USER_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: wallet-service-config
+                  key: WALLET_TEST_CALLER_USER_ID
+            # Secrets (database password, signing keys) come the same way, from a Secret instead of a
+            # ConfigMap, so they never sit in Git (Phase 6):
+            # - name: SPRING_DATASOURCE_PASSWORD
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: wallet-db
+            #       key: password

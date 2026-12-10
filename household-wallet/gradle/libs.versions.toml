@@ -1,0 +1,9 @@
+# Version catalog: library versions the Spring Boot BOM doesn't manage, declared once for every service.
+# Gradle reads this file automatically; a build script refers to an entry as libs.<name>, e.g. libs.springdoc.webmvc.ui.
+
+[versions]
+# springdoc's major version follows Spring Boot's: 3.x is built for Boot 4.
+springdoc = "3.2.1"
+
+[libraries]
+springdoc-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }

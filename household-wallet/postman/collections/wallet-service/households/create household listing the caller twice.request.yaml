@@ -1,0 +1,22 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/api/v1/households'
+order: 8000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Test home",
+      "members": [{ "userId": "00000000-0000-0000-0000-000000000001", "role": "CHILD" }]
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('422 Unprocessable Content', () => pm.response.to.have.status(422));
+      pm.test('detail names the duplicate User', () => {
+        pm.expect(pm.response.json().detail).to.include('00000000-0000-0000-0000-000000000001');
+      });

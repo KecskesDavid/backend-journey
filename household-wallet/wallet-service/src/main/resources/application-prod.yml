@@ -1,0 +1,14 @@
+# Production: anything that differs per deployment is read from an environment variable,
+# set by the platform the app runs on (see docs/examples). ${NAME} reads that variable.
+# No default on purpose: if the platform forgets to set it, the app refuses to start.
+
+wallet:
+  test-caller:
+    user-id: ${WALLET_TEST_CALLER_USER_ID}
+
+# The API description and Swagger UI are for development. In production they would hand anyone a map of the API.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

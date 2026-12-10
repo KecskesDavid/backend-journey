@@ -1,0 +1,18 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/v1/households'
+order: 2500
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+
+      pm.test('200 OK', () => pm.response.to.have.status(200));
+      pm.test('returns a list', () => pm.expect(body).to.be.an('array'));
+      pm.test('includes the Household created before', () => {
+        pm.expect(body.map(h => h.id)).to.include(pm.collectionVariables.get('householdId'));
+      });
+      pm.test('the caller is a Member of every Household listed', () => {
+        body.forEach(h => pm.expect(h.members.map(m => m.userId)).to.include('00000000-0000-0000-0000-000000000001'));
+      });

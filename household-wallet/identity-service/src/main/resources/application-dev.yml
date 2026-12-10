@@ -1,0 +1,6 @@
+# Local development: values are written here directly, nothing secret.
+
+logging:
+  level:
+    # Logs each request: which controller method handled it and the status it returned.
+    org.springframework.web: debug

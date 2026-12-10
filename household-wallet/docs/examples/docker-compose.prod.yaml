@@ -1,0 +1,19 @@
+# Example only: how Docker Compose would start wallet-service in production and pass its configuration
+# as environment variables. Not runnable yet: the image is built in Phase 9.
+#
+# The same with plain Docker:
+#   docker run -p 8080:8080 \
+#     -e SPRING_PROFILES_ACTIVE=prod \
+#     -e WALLET_TEST_CALLER_USER_ID=00000000-0000-0000-0000-000000000001 \
+#     household-wallet/wallet-service:0.0.1
+
+services:
+  wallet-service:
+    image: household-wallet/wallet-service:0.0.1
+    ports:
+      - "8080:8080"
+    environment:
+      # Loads application-prod.yml on top of application.yml.
+      SPRING_PROFILES_ACTIVE: prod
+      # Fills ${WALLET_TEST_CALLER_USER_ID} in application-prod.yml.
+      WALLET_TEST_CALLER_USER_ID: 00000000-0000-0000-0000-000000000001

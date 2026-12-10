@@ -1,0 +1,54 @@
+# Manual requests for the Household API on WebFlux (same requests as wallet-service, other port), run with IntelliJ's HTTP Client (▶ next to each request).
+# Start the app first. Run "Create a Household" before the requests that use {{householdId}}.
+
+@host = http://localhost:8082
+
+### Create a Household (201, Location header)
+POST {{host}}/api/v1/households
+Content-Type: application/json
+
+{
+  "name": "Test home",
+  "members": [
+    { "userId": "00000000-0000-0000-0000-000000000002", "role": "ADULT" },
+    { "userId": "00000000-0000-0000-0000-000000000003", "role": "CHILD" }
+  ]
+}
+
+> {% client.global.set("householdId", response.body.id); %}
+
+### Get the Household created above (200)
+GET {{host}}/api/v1/households/{{householdId}}
+
+### List the caller's Households (200)
+GET {{host}}/api/v1/households
+
+### Unknown Household (404)
+GET {{host}}/api/v1/households/00000000-0000-0000-0000-00000000dead
+
+### Not a UUID (400)
+GET {{host}}/api/v1/households/not-a-uuid
+
+### Blank name (400, with an errors list)
+POST {{host}}/api/v1/households
+Content-Type: application/json
+
+{ "name": "  " }
+
+### Name missing (400)
+POST {{host}}/api/v1/households
+Content-Type: application/json
+
+{}
+
+### Unknown Role (400)
+POST {{host}}/api/v1/households
+Content-Type: application/json
+
+{ "name": "Test home", "members": [{ "userId": "00000000-0000-0000-0000-000000000002", "role": "BOSS" }] }
+
+### Caller listed again as a Member (422)
+POST {{host}}/api/v1/households
+Content-Type: application/json
+
+{ "name": "Test home", "members": [{ "userId": "00000000-0000-0000-0000-000000000001", "role": "CHILD" }] }
