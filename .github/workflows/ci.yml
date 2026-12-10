@@ -1,0 +1,30 @@
+# Compiles every service, runs all their tests and packages them, on a clean runner.
+name: CI
+
+on:
+  # Every pull request, whatever branch it targets.
+  pull_request:
+  # After a merge into develop.
+  push:
+    branches: [develop]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # The Gradle build lives in household-wallet/, not at the repo root.
+        working-directory: household-wallet
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Caches Gradle's downloads and build output between runs.
+      - uses: gradle/actions/setup-gradle@v6
+
+      # build = compile + test + package, for all three subprojects. Any failing test fails the run.
+      - run: ./gradlew build

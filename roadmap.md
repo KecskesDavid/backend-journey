@@ -41,7 +41,7 @@ Starting point: Kotlin and the client side of HTTP are known (Android). The serv
 
 **Why this order:** each phase needs the previous one — an API before you protect it, a database before you page through or cache it, a working app before you containerize, deploy and observe it. Docker is split: just enough early to run Postgres, the deep dive once there is a full stack to ship.
 
-**Cross-cutting (every phase):** testing, Git/GitHub hygiene (README, small PRs, CI green), API documentation, security mindset.
+**Cross-cutting (every phase):** testing (from Phase 3), Git/GitHub hygiene (README, small PRs, CI green), API documentation, security mindset.
 
 ## Portfolio project — Shared household wallet (working name)
 
@@ -53,7 +53,7 @@ Starting point: Kotlin and the client side of HTTP are known (Android). The serv
 
 | Feature | Forces me to learn | Phase |
 |---|---|---|
-| Households and Accounts API, kept in memory | controllers, DTOs, validation, Problem Details, OpenAPI, tests, CI | 1 |
+| Households and Accounts API, kept in memory | controllers, DTOs, validation, Problem Details, OpenAPI, CI | 1 |
 | Households, members, roles, accounts | relational modelling, migrations | 2, 3 |
 | Double-entry ledger, balance derived from entries | transactions, constraints, SQL | 2, 3 |
 | Two devices paying from the same account at once | isolation levels, optimistic / pessimistic locking | 2, 3 |
@@ -98,10 +98,9 @@ Until Phase 5 the wallet runs alone with a fixed test caller. Phase 12 splits ou
 - [x] Configuration: `application.yml`, profiles, `@ConfigurationProperties`, env variables (+)
 - [x] Spring MVC vs WebFlux vs coroutines vs virtual threads — know the options, pick one (+)
 - [x] OpenAPI / Swagger UI (springdoc) (+)
-- [ ] Testing: JUnit 5, MockK, `@WebMvcTest`, `@SpringBootTest` (+)
-- [ ] CI: GitHub Actions running build + tests on every push (+)
+- [x] CI: GitHub Actions running build + tests on every PR and on merges to `develop` (+)
 
-**M1:** Households and Accounts API with in-memory storage, validation, consistent error responses, Swagger UI, tests green in CI.
+**M1:** Households and Accounts API with in-memory storage, validation, consistent error responses, Swagger UI, build green in CI.
 
 ## Phase 2 — Databases, SQL & Postgres
 
@@ -126,6 +125,7 @@ Until Phase 5 the wallet runs alone with a fixed test caller. Phase 12 splits ou
 - [ ] Idempotency keys: safe retries of unsafe requests (+)
 - [ ] Concurrency tests: N parallel payments on one account, balance invariant holds (+)
 - [ ] Alternatives to compare: jOOQ, Exposed (Kotlin-native) (+)
+- [ ] Testing: JUnit 5, MockK, `@WebMvcTest`, `@SpringBootTest` (+)
 - [ ] Testcontainers: integration tests against a real Postgres (+)
 
 **M3:** in-memory storage replaced by Postgres; integration tests via Testcontainers; no N+1 on list endpoints (verified in SQL logs).
@@ -256,3 +256,4 @@ I write my answers under each question, then Claude grades them. There is no ans
 | 2026-11-24 | M0 | App part shipped (repo on GitHub, Postgres in Compose). Quiz graded (2 correct, 9 partial, 3 wrong); gaps in Gradle and Docker networking reviewed in chat. Phase 0 closed. |
 | 2026-11-27 | M1 | Five Phase 1 topics done: Household API in memory (Controller → Service → Repository, DTOs, mapper, validation, Problem Details), dev/prod profiles. `identity-service` started early with in-memory User creation. Postman collections for both services. Chat quiz: 3 correct, 4 partial, 3 wrong (proxies and where 400 vs 422 come from). |
 | 2026-12-09 | M1 | Picked Spring MVC with virtual threads (blocking JDBC/JPA ahead, plain blocking code) and enabled them in both services. WebFlux + coroutines version of the Household API kept as `wallet-service-webflux` for comparison. Swagger UI (springdoc, code-first) on both services: error responses documented per endpoint as Problem Details, off in prod. |
+| 2026-12-10 | M1 | CI: GitHub Actions runs `./gradlew build` (compile, tests, package) on every PR and on pushes to `develop`. First tests on wallet-service: Household entity rules (unit) and the Household API through MockMvc. The full testing topic is deferred to Phase 3. |
