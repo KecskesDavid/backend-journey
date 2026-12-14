@@ -18,6 +18,8 @@ class InMemoryHouseholdRepository : HouseholdRepository {
 
     override fun findById(id: UUID): Household? = households[id]
 
+    override fun existsById(id: UUID): Boolean = households.containsKey(id)
+
     // Scans every Household: fine in memory, but a database will need an index on the member's user id (Phase 2).
     override fun findAllByMemberUserId(userId: UUID): List<Household> =
         households.values

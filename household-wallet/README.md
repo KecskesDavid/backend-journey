@@ -22,14 +22,15 @@ wallet-service/src/main/kotlin/com/householdwallet/wallet/
 ├─ common/
 │  ├─ config/       shared beans (Clock)
 │  └─ exception/    base exceptions, GlobalExceptionHandler (every error becomes Problem Details)
-└─ household/
-   ├─ controller/   REST endpoints
-   ├─ service/      the logic of each operation
-   ├─ dto/          request/response classes: the JSON contract
-   ├─ mapper/       DTO ⇄ entity conversion
-   ├─ entity/       Household, Member, Role and their rules
-   ├─ repository/   repository interface and its implementation
-   └─ exception/    Household-specific errors
+├─ household/
+│  ├─ controller/   REST endpoints
+│  ├─ service/      the logic of each operation
+│  ├─ dto/          request/response classes: the JSON contract
+│  ├─ mapper/       DTO ⇄ entity conversion
+│  ├─ entity/       Household, Member, Role and their rules
+│  ├─ repository/   repository interface and its implementation
+│  └─ exception/    Household-specific errors
+└─ account/         same layout: Accounts, opened in a Household
 ```
 
 Errors are thrown, never returned: the service and entities throw a `NotFoundException` or `RuleViolationException` subclass, and `GlobalExceptionHandler` turns it into a 404 or 422.

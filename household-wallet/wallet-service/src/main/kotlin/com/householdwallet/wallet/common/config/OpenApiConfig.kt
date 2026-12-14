@@ -25,7 +25,7 @@ class OpenApiConfig {
             .title("Wallet API")
             .version("v1")
             .description(
-                "Households and their Members; Accounts and Money movements follow. Money is simulated. " +
+                "Households, their Members and Accounts; Money movements follow. Money is simulated. " +
                     "Until sign-in exists, every request acts as the test caller set in configuration.",
             ),
     )

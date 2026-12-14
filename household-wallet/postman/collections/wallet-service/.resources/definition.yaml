@@ -4,3 +4,4 @@ description: Requests and checks for wallet-service. Start the app locally first
 variables:
   baseUrl: http://localhost:8080
   householdId: ""
+  accountId: ""

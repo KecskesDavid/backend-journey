@@ -1,0 +1,19 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/api/v1/households/{{householdId}}/accounts'
+order: 6000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    { "name": "Gold", "currency": "XAU" }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('422 Unprocessable Content', () => pm.response.to.have.status(422));
+      pm.test('names the currency', () => {
+        pm.expect(pm.response.json().detail).to.include('XAU');
+      });

@@ -1,0 +1,19 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/api/v1/households/00000000-0000-0000-0000-00000000dead/accounts'
+order: 4000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    { "name": "Groceries", "currency": "EUR" }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('404 Not Found', () => pm.response.to.have.status(404));
+      pm.test('names the Household', () => {
+        pm.expect(pm.response.json().detail).to.include('Household');
+      });

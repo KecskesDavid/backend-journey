@@ -8,6 +8,7 @@ import java.util.UUID
 interface HouseholdRepository {
     fun save(household: Household): Household
     fun findById(id: UUID): Household?
+    fun existsById(id: UUID): Boolean
 
     /** The Households where [userId] is a Member, oldest first. */
     fun findAllByMemberUserId(userId: UUID): List<Household>

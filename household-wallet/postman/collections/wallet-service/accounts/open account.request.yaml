@@ -1,0 +1,30 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/api/v1/households/{{householdId}}/accounts'
+order: 1000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    { "name": "Groceries", "currency": "EUR" }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+
+      pm.test('201 Created', () => pm.response.to.have.status(201));
+      pm.test('Location points to the new Account', () => {
+        pm.expect(pm.response.headers.get('Location')).to.match(new RegExp(`/api/v1/accounts/${body.id}$`));
+      });
+      pm.test('belongs to the Household in the URL', () => {
+        pm.expect(body.householdId).to.eql(pm.collectionVariables.get('householdId'));
+      });
+      pm.test('starts empty, as a decimal string', () => {
+        pm.expect(body.currency).to.eql('EUR');
+        pm.expect(body.balance).to.eql('0.00');
+      });
+
+      pm.collectionVariables.set('accountId', body.id);

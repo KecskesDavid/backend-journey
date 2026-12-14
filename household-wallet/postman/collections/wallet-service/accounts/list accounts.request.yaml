@@ -1,0 +1,17 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/v1/households/{{householdId}}/accounts'
+order: 2500
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const body = pm.response.json();
+
+      pm.test('200 OK', () => pm.response.to.have.status(200));
+      pm.test('includes the Account opened before', () => {
+        pm.expect(body.map(a => a.id)).to.include(pm.collectionVariables.get('accountId'));
+      });
+      pm.test('every Account listed belongs to the Household', () => {
+        body.forEach(a => pm.expect(a.householdId).to.eql(pm.collectionVariables.get('householdId')));
+      });

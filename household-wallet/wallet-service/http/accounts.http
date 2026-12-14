@@ -1,0 +1,54 @@
+# Manual requests for the Account API, run with IntelliJ's HTTP Client (▶ next to each request).
+# Start the app first. Run "Create a Household" before the requests that use {{householdId}},
+# and "Open an Account" before the ones that use {{accountId}}.
+
+@host = http://localhost:8080
+
+### Create a Household (201)
+POST {{host}}/api/v1/households
+Content-Type: application/json
+
+{ "name": "Test home" }
+
+> {% client.global.set("householdId", response.body.id); %}
+
+### Open an Account (201, Location header, Balance "0.00")
+POST {{host}}/api/v1/households/{{householdId}}/accounts
+Content-Type: application/json
+
+{ "name": "Groceries", "currency": "EUR" }
+
+> {% client.global.set("accountId", response.body.id); %}
+
+### Get the Account opened above (200)
+GET {{host}}/api/v1/accounts/{{accountId}}
+
+### List the Household's Accounts (200)
+GET {{host}}/api/v1/households/{{householdId}}/accounts
+
+### Unknown Account (404)
+GET {{host}}/api/v1/accounts/00000000-0000-0000-0000-00000000dead
+
+### Open in an unknown Household (404)
+POST {{host}}/api/v1/households/00000000-0000-0000-0000-00000000dead/accounts
+Content-Type: application/json
+
+{ "name": "Groceries", "currency": "EUR" }
+
+### Unknown currency code (400)
+POST {{host}}/api/v1/households/{{householdId}}/accounts
+Content-Type: application/json
+
+{ "name": "Groceries", "currency": "ABC" }
+
+### Currency missing (400)
+POST {{host}}/api/v1/households/{{householdId}}/accounts
+Content-Type: application/json
+
+{ "name": "Groceries" }
+
+### A currency that isn't money (422)
+POST {{host}}/api/v1/households/{{householdId}}/accounts
+Content-Type: application/json
+
+{ "name": "Gold", "currency": "XAU" }
