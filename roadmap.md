@@ -104,11 +104,11 @@ Until Phase 5 the wallet runs alone with a fixed test caller. Phase 12 splits ou
 
 ## Phase 2 — Databases, SQL & Postgres
 
-- [ ] Relational modelling: keys, 1:1 / 1:N / N:M, normalization (and when to denormalize)
-- [ ] SQL: joins, grouping, aggregates, subqueries, CTEs, window functions
-- [ ] Postgres specifics: UUID, `timestamptz`, JSONB, enums, constraints
-- [ ] Indexing: B-tree, composite, partial, covering; reading `EXPLAIN ANALYZE`; when indexes hurt
-- [ ] Transactions: ACID, isolation levels, locks, deadlocks
+- [x] Relational modelling: keys, 1:1 / 1:N / N:M, normalization (and when to denormalize)
+- [x] SQL: joins, grouping, aggregates, subqueries, CTEs, window functions
+- [x] Postgres specifics: UUID, `timestamptz`, JSONB, enums, constraints
+- [x] Indexing: B-tree, composite, partial, covering; reading `EXPLAIN ANALYZE`; when indexes hurt
+- [x] Transactions: ACID, isolation levels, locks, deadlocks
 - [ ] Schema migrations with Flyway (or Liquibase) (+)
 - [ ] Connection pooling (HikariCP) (+)
 
@@ -258,3 +258,7 @@ I write my answers under each question, then Claude grades them. There is no ans
 | 2026-12-09 | M1 | Picked Spring MVC with virtual threads (blocking JDBC/JPA ahead, plain blocking code) and enabled them in both services. WebFlux + coroutines version of the Household API kept as `wallet-service-webflux` for comparison. Swagger UI (springdoc, code-first) on both services: error responses documented per endpoint as Problem Details, off in prod. |
 | 2026-12-10 | M1 | CI: GitHub Actions runs `./gradlew build` (compile, tests, package) on every PR and on pushes to `develop`. First tests on wallet-service: Household entity rules (unit) and the Household API through MockMvc. The full testing topic is deferred to Phase 3. M1 quiz graded: 2 correct, 9 partial, 4 wrong. Gaps: proxies again (all-open, self-invocation), auto-configuration and `@ConditionalOnMissingBean`, contract-first APIs, CI on merged code. |
 | 2026-12-14 | M1 | Accounts API in memory: open in a Household, list per Household, get by id. Account is its own entity pointing to its Household by ID. Money as `BigDecimal` scaled to the currency, sent as a decimal string; Balance stays zero until Money movements (Phase 3). Owner-only opening deferred to Phase 5. M1 app part complete; Phase 1 closed. |
+| 2026-12-14 | M2 | Relational modelling: wallet tables sketched (household, member, account). Member is the User–Household join table; `user_id` has no FK (Users live in identity-service). Rejected `owner_id` on Household (duplicates Role) and Member-owned Accounts (a Household of one covers it). Rules split: `UNIQUE`, `CHECK`, `NOT NULL` in the database; at least one Owner and fixed currency in Kotlin. |
+| 2026-12-15 | M2 | SQL practised in chat on sample household, member and account tables, 9 questions: 1 correct, 6 partial, 2 wrong. Window functions went best. Gaps: join on the foreign key (not `id = id`), `WHERE` vs `HAVING`, "has none" with `NOT EXISTS`, `COUNT(*)` after a `LEFT JOIN`, and two 1:N joins multiplying rows. |
+| 2026-12-16 | M2 | Postgres specifics in chat, tried out on the local Postgres. Schema choices: v7 IDs for Household, Account and Money movement (made in Kotlin, creation time kept as its own column), v4 for User because v7 would show other Members the sign-up time; `timestamptz` for every moment in time; `text` + `CHECK` for Role and rejection reason; no JSONB for now (candidate: Phase 6 audit log); deleting a Household removes its Members but is blocked by its Accounts. 6 questions: 1 correct, 3 partial, 2 wrong. Gaps: `NULL` as unknown (`CHECK` and `UNIQUE` let it in), and why check-then-insert needs `UNIQUE` (two requests at once). |
+| 2026-12-17 | M2 | Transactions in chat, then two parallel payments of 80 from an Account with 100, run in two terminals (`household-wallet/playground/`). Read committed without a lock ends at -60; `SELECT … FOR UPDATE` makes the second wait and be rejected; serializable cancels it with `40001` and needs a retry. Deadlocks covered in chat only: lock Accounts in a fixed order. Needed a second look: isolation is not locking, and a repeatable read snapshot is only for reading. |
