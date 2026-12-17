@@ -1,6 +1,7 @@
 package com.householdwallet.wallet.account.entity
 
 import com.householdwallet.wallet.account.exception.UnsupportedCurrencyException
+import com.householdwallet.wallet.common.newId
 import java.math.BigDecimal
 import java.time.Instant
 import java.util.Currency
@@ -38,7 +39,7 @@ data class Account(
     companion object {
         /** A new Account starts empty; only Money movements change its Balance. */
         fun open(householdId: UUID, name: String, currency: Currency, openedAt: Instant) = Account(
-            id = UUID.randomUUID(),
+            id = newId(),
             householdId = householdId,
             name = name,
             currency = currency,

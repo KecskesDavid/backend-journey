@@ -1,5 +1,6 @@
 package com.householdwallet.wallet.household.entity
 
+import com.householdwallet.wallet.common.newId
 import com.householdwallet.wallet.household.exception.DuplicateMemberException
 import java.time.Instant
 import java.util.UUID
@@ -24,7 +25,7 @@ data class Household(
     companion object {
         /** The creator becomes the first Owner; [otherMembers] join with the Roles given. */
         fun create(name: String, ownerUserId: UUID, otherMembers: List<Member>, createdAt: Instant) = Household(
-            id = UUID.randomUUID(),
+            id = newId(),
             name = name,
             members = listOf(Member(userId = ownerUserId, role = Role.OWNER)) + otherMembers,
             createdAt = createdAt,
